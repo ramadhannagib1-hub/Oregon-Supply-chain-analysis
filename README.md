@@ -1,53 +1,37 @@
-# Procurement Analysis — Quality Assurance Report
+# Oregon State Procurement Analysis
 
-## Verdict: PASS WITH DOCUMENTED LIMITATIONS
+Which organisations and vendors account for the most purchase value in Oregon's public procurement, and how concentrated is it? This project analyses 109,119 purchase records from the OregonBuys multi-year report (2021-2025) using Python and SQL.
 
-The corrected notebook was executed from a fresh Python kernel using the supplied OregonBuys CSV export.
+## Key findings
 
-## Execution checks
+One suspected anomaly, a single $17.5 billion Benton County record, is about half of the total recorded amount. It is flagged and left out of the figures below.
 
-- Source dataset: `OregonBuys_Purchases_and_Contracts_-_Multi-Year_Report.csv`
-- Source shape: **109,119 rows × 19 columns**
-- Notebook: **30 cells**, including **20 code cells**
-- Code cells executed: **20/20**
-- Execution errors: **0**
-- Saved output objects: **71**
-- Embedded chart/image outputs: **7**
-- Final appendix: **present** (Appendix A — Raw Analytical Outputs)
+| Question | Finding |
+|---|---|
+| Total recorded purchase order amount | $17.7 billion |
+| Which organisations account for most of it? | Department of Transportation 50.9%, Department of Human Services 21.2% |
+| Which purchase order type dominates? | Master blankets, 84.3% of value |
+| Who is the largest vendor? | Multnomah County, 3.4% of value |
+| Is value concentrated in a few vendors? | No. Yearly HHI is between 103 and 389, well below the 1,500 guide for concentration |
 
-## Corrections and improvements
+![Top 10 organisations by total purchase order amount](images/top_organisations.png)
 
-1. **Dataset loader:** supports the supplied CSV as well as Excel files; path can be configured with `OREGONBUYS_DATA_PATH`.
-2. **No notebook-time installation:** removed the `%pip install` cell. Dependencies are documented separately.
-3. **Outlier handling:** the $17.5 billion Benton County record is flagged and excluded from the main analysis under the explicit $1 billion threshold. It remains in the audit frame and is not silently overwritten.
-4. **Blanket-limit placeholders:** 10 values at or above $1 billion are treated as missing rather than real contract limits.
-5. **Missing values:** two rows with missing purchase amounts are excluded from amount-based analysis; text categories are labelled `UNKNOWN`/`NOT PROVIDED` where appropriate. Numeric values are not imputed.
-6. **Blanket contract utilisation:** removed the unreliable utilisation calculation. The export has 22,534 master blanket rows and 17,067 release rows after the amount cleaning, with 1,699 PO_NBR values appearing in both groups. That overlap alone does not establish the parent-child contract relationship, so utilisation is not reported.
-7. **Findings:** replaced the unfinished findings placeholder with data-derived figures and procurement interpretation.
-8. **Appendix:** added end-of-notebook tables for dataset quality, purchase amounts, PO types, vendors, vendor countries, organisations, discipline, yearly spend, blanket-linkage diagnostics, HHI and SQL outputs.
+## What a procurement team should take from this
 
-## Key data checks and observed results
+- Check the $17.5 billion record with the data owner before relying on any total.
+- Investigate the 13,139 zero-value rows before using the data for budgeting.
+- Do not report blanket contract utilisation: the export has no reliable link between releases and their master contract.
 
-- Source export: 109,119 rows and 19 columns.
-- Two rows have missing purchase-order amounts and are excluded from the amount-based analysis.
-- One record above the stated $1 billion threshold is flagged: **$17.5 billion**, associated with Benton County. This is a suspected anomaly requiring source-owner verification, not a proven error.
-- Analysis frame after exclusions: **109,116 rows**.
-- Total recorded PO amount including the flagged record: **$35,199,565,308.12**.
-- Total recorded PO amount excluding the flagged record: **$17,699,565,308.12**.
-- Zero-dollar purchase rows in the analysis frame: **13,139**.
-- Duplicate `RECORD_ID` values: **0**.
-- Vendor-country value is unknown for **0.44%** of rows in the cleaned frame.
-- 10 blanket dollar limits are treated as placeholders under the documented rule.
+## Limitations
 
-## Important interpretation limits
+- The $1 billion outlier threshold is an analytical assumption, not a verified correction.
+- The first and last years are partial.
+- HHI describes concentration within this dataset, not market power.
 
-- The $1 billion outlier threshold is an analytical assumption used for sensitivity and visualisation. Confirm the Benton County record with the data owner before making any correction or external claim.
-- Zero-dollar purchase rows may represent legitimate administrative, master blanket, or other record types; they should be investigated, not automatically deleted.
-- The export does not provide a confirmed parent blanket-contract key that justifies calculating utilisation from the observed PO-number overlap.
-- HHI measures vendor spend concentration within this dataset and year grouping. It does not prove market-wide competition or market power.
-- The extract was retrieved on 2025-11-14; the first and final reporting years may be partial. Interpret year-over-year changes cautiously.
-- This QA run validates notebook execution against the supplied export; it does not independently verify the source system's business definitions or the accuracy of each procurement record.
+## Run it yourself
 
-## Files
+1. Export the OregonBuys Purchases and Contracts multi-year report as CSV (not included here).
+2. Install `pandas`, `numpy`, `matplotlib` and `jupyter`.
+3. Set `OREGONBUYS_DATA_PATH` to the CSV, then run `Oregon Procurement Analysis.ipynb`.
 
-The ZIP contains the executed notebook, README, QA report and requirements file. The raw CSV is not included in the ZIP; use the separately supplied source export and set `OREGONBUYS_DATA_PATH` if it is stored in another location.
+Data checks and cleaning decisions are recorded in [QA_REPORT.md](QA_REPORT.md).
